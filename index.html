@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Video và câu hỏi ôn tập Backend được lưu cục bộ." />
+    <title>Backend Recall</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="./" aria-label="Backend Recall - trang chủ">
+          <span class="brand-mark" aria-hidden="true">▶</span>
+          <span><strong>Backend Recall</strong><small>Video và câu hỏi ôn tập</small></span>
+        </a>
+        <span class="site-header-note">Ôn tập backend</span>
+      </header>
+
+      <main>
+        <div class="content-tabs" role="tablist" aria-label="Nội dung ôn tập">
+          <button id="videoTab" class="content-tab" type="button" role="tab" aria-selected="true" aria-controls="videoPanel">Video</button>
+          <button id="questionTab" class="content-tab" type="button" role="tab" aria-selected="false" aria-controls="questionPanel">Câu hỏi ôn tập</button>
+        </div>
+
+        <section id="videoPanel" class="content-panel" role="tabpanel" aria-labelledby="videoTab">
+          <section class="filters" aria-label="Bộ lọc video">
+            <label><span>Kênh</span><select id="channelFilter"><option value="">Tất cả kênh</option></select></label>
+            <button id="clearFilters" class="text-button" type="button">Xóa bộ lọc</button>
+            <button id="shuffleButton" class="secondary-button" type="button" disabled>⤨ Xáo trộn</button>
+          </section>
+
+          <section class="video-area" aria-live="polite">
+          <div id="statusPanel" class="status-panel">
+            <span class="status-icon" aria-hidden="true">…</span>
+            <h2>Đang tải video</h2>
+            <p>Vui lòng chờ một chút.</p>
+          </div>
+
+          <article id="videoCard" class="video-card" hidden>
+            <video id="videoPlayer" class="video-player" controls playsinline preload="metadata"></video>
+            <div class="video-info">
+              <div class="video-meta">
+                <strong id="videoChannel"></strong>
+                <div class="video-meta-status">
+                  <span id="watchStatus" class="watch-status">Chưa xem</span>
+                  <span id="publishedAt"></span>
+                </div>
+              </div>
+              <p id="videoCaption" class="video-caption"></p>
+              <div class="video-actions">
+                <button id="toggleWatchedButton" class="secondary-button" type="button" aria-pressed="false">✓ Đánh dấu đã xem</button>
+                <a id="sourceLink" href="#" target="_blank" rel="noopener noreferrer">Mở video gốc trên TikTok ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <nav id="videoNavigation" class="video-navigation" aria-label="Điều hướng video" hidden>
+            <button id="previousButton" class="nav-button" type="button" aria-label="Video trước">←</button>
+            <div class="video-progress">
+              <p><strong id="currentPosition">0</strong> / <span id="totalVideos">0</span></p>
+              <small>Đã xem <strong id="watchedCount">0</strong>/<span id="visibleCount">0</span></small>
+            </div>
+            <button id="nextButton" class="nav-button" type="button" aria-label="Video tiếp theo">→</button>
+            <button id="nextUnwatchedButton" class="secondary-button" type="button">Video chưa xem tiếp →</button>
+          </nav>
+          </section>
+        </section>
+
+        <section id="questionPanel" class="content-panel" role="tabpanel" aria-labelledby="questionTab" hidden>
+          <section class="question-area" aria-labelledby="questionTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Text-only</p>
+              <h2 id="questionTitle">Câu hỏi ôn tập</h2>
+            </div>
+            <button id="shuffleQuestionsButton" class="secondary-button" type="button" disabled>⤨ Xáo trộn</button>
+          </div>
+
+          <section class="question-filters" aria-label="Bộ lọc câu hỏi">
+            <label><span>Chủ đề</span><select id="questionTopicFilter"><option value="">Tất cả chủ đề</option></select></label>
+            <label><span>Cấp độ</span><select id="questionLevelFilter"><option value="">Middle và senior</option><option value="middle">Middle</option><option value="senior">Senior</option></select></label>
+            <button id="clearQuestionFilters" class="text-button" type="button">Xóa bộ lọc</button>
+          </section>
+
+          <div class="question-layout">
+            <aside id="questionContents" class="question-contents" aria-label="Mục lục câu hỏi" hidden>
+              <div class="question-contents-heading"><h3>Mục lục</h3><p>✓ Đã trả lời · ○ Chưa trả lời</p></div>
+              <div id="questionContentsList" class="question-contents-list"></div>
+            </aside>
+            <div class="question-results">
+              <div id="questionStatus" class="question-status" hidden></div>
+              <article id="questionCard" class="question-card" tabindex="0" aria-expanded="false" hidden>
+                <div class="question-meta"><span id="questionLevel" class="question-level"></span><span id="questionTopics"></span></div>
+                <h3 id="questionPrompt"></h3>
+                <div id="questionAnswer" class="question-answer" hidden>
+                  <h4>Đáp án</h4><p id="questionAnswerText"></p>
+                  <h4>Giải thích</h4><div id="questionExplanation" class="question-explanation"></div>
+                  <div id="questionExampleBlock" hidden><h4>Ví dụ</h4><pre class="question-example"><code id="questionExample"></code></pre></div>
+                  <div id="questionFollowUpsBlock" hidden><h4>Câu hỏi đào sâu</h4><p class="question-follow-ups-hint">Tự trả lời trước rồi mở đáp án.</p><div id="questionFollowUps" class="question-follow-ups"></div></div>
+                </div>
+                <div class="question-actions"><button id="toggleLearnedButton" class="secondary-button" type="button" aria-pressed="false">✓ Đánh dấu đã trả lời</button><span class="question-keyboard-hint">Enter đánh dấu đã làm · Space xem đáp án · ← → chuyển câu</span></div>
+              </article>
+              <nav id="questionNavigation" class="question-navigation" aria-label="Điều hướng câu hỏi" hidden>
+                <button id="previousQuestionButton" class="nav-button" type="button" aria-label="Câu trước">←</button>
+                <p><strong id="currentQuestionPosition">0</strong> / <span id="totalQuestions">0</span> · Đã trả lời <strong id="learnedQuestionCount">0</strong></p>
+                <button id="nextQuestionButton" class="nav-button" type="button" aria-label="Câu tiếp">→</button>
+              </nav>
+            </div>
+          </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="site-footer"><p>Video và câu hỏi được lưu cục bộ.</p><p>Video: ← → chuyển video · N tới video chưa xem · Câu hỏi: Enter đánh dấu đã làm · Space xem đáp án · ← → chuyển câu</p></footer>
+    </div>
+    <script src="data/videos-data.js" defer></script>
+    <script src="data/questions/sql.js" defer></script>
+    <script src="data/questions/java.js" defer></script>
+    <script src="data/questions/go.js" defer></script>
+    <script src="data/questions/architecture.js" defer></script>
+    <script src="data/questions/microservices.js" defer></script>
+    <script src="data/questions/network.js" defer></script>
+    <script src="data/questions/infra.js" defer></script>
+    <script src="data/questions/devops.js" defer></script>
+    <script src="data/questions/security.js" defer></script>
+    <script src="data/questions/behavioral.js" defer></script>
+    <script src="app.js" defer></script>
+  </body>
+</html>
